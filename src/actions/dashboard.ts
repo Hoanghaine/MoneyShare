@@ -35,7 +35,7 @@ export async function getDashboardStats() {
         }
 
         // Subtract individual splits from each participant
-        participants.forEach(participantId => {
+        participants.forEach((participantId: string) => {
           if (balances[participantId] !== undefined) {
              balances[participantId] -= splitAmount;
           }
