@@ -3,6 +3,8 @@ import { getPayments } from "@/actions/payment";
 import Link from "next/link";
 import dayjs from "dayjs";
 
+export const dynamic = "force-dynamic";
+
 export default async function HistoryPage() {
   const expenses = await getExpenses();
   const payments = await getPayments();

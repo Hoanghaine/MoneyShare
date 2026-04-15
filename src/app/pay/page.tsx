@@ -1,5 +1,7 @@
 import { getDashboardStats } from "@/actions/dashboard";
 import PayForm from "@/components/PayForm";
+
+export const dynamic = "force-dynamic";
 import { Suspense } from "react";
 
 export default async function PayPage() {
