@@ -1,5 +1,6 @@
 import { getDashboardStats } from "@/actions/dashboard";
 import Link from "next/link";
+import { formatMoney, roundMoney } from "@/lib/money";
 
 export const dynamic = "force-dynamic";
 
@@ -15,18 +16,13 @@ export default async function DashboardPage() {
     );
   }
 
-  // format currency
-  const formatMoney = (amount: number) => {
-    return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(amount);
-  };
-
   return (
     <div>
       <h1 className="heading-1">Tổng quan</h1>
       
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(250px, 1fr))", gap: "1rem", marginBottom: "2rem" }}>
         {users?.map((user: any) => {
-          const balance = balances[user._id];
+          const balance = roundMoney(balances[user._id] || 0);
           const isPositive = balance > 0;
           const isNegative = balance < 0;
           

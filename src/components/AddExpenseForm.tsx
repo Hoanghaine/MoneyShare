@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { addExpense } from "@/actions/expense";
 import { useRouter } from "next/navigation";
+import { formatMoney } from "@/lib/money";
 
 export default function AddExpenseForm({ users }: { users: any[] }) {
   const router = useRouter();
@@ -61,7 +62,7 @@ export default function AddExpenseForm({ users }: { users: any[] }) {
               style={{ padding: "0.25rem 0.75rem", fontSize: "0.8rem", borderRadius: "1rem" }}
               onClick={() => setAmount(val.toString())}
             >
-              {new Intl.NumberFormat('vi-VN').format(val)}đ
+              {formatMoney(val)}
             </button>
           ))}
         </div>

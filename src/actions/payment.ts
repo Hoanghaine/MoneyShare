@@ -4,6 +4,7 @@ import dbConnect from "@/lib/mongoose";
 import Payment from "@/models/Payment";
 import cloudinary from "@/lib/cloudinary";
 import { revalidatePath } from "next/cache";
+import { roundMoney } from "@/lib/money";
 
 export async function addPayment(formData: FormData) {
   await dbConnect();
@@ -11,7 +12,10 @@ export async function addPayment(formData: FormData) {
   try {
     const fromUser = formData.get("fromUser") as string;
     const toUser = formData.get("toUser") as string;
-    const amount = Number(formData.get("amount"));
+    const amount = roundMoney(Number(formData.get("amount")));
+    if (amount <= 0) {
+      return { success: false, error: "Số tiền phải tối thiểu 500đ" };
+    }
     const imageFile = formData.get("proofImage") as File | null;
     
     let proofImageUrl = null;

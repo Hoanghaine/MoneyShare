@@ -2,16 +2,13 @@ import { getExpenses } from "@/actions/expense";
 import { getPayments } from "@/actions/payment";
 import Link from "next/link";
 import dayjs from "dayjs";
+import { formatMoney, roundMoneyUp } from "@/lib/money";
 
 export const dynamic = "force-dynamic";
 
 export default async function HistoryPage() {
   const expenses = await getExpenses();
   const payments = await getPayments();
-
-  const formatMoney = (amount: number) => {
-    return new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND" }).format(amount);
-  };
 
   // Combine both feeds and sort by date descending
   const combinedFeed = [
@@ -53,6 +50,11 @@ export default async function HistoryPage() {
                     <div style={{ fontSize: "1.25rem", fontWeight: "bold", color: "var(--primary)" }}>
                       {formatMoney(item.amount)}
                     </div>
+                    {item.splitBetween?.length > 0 && (
+                      <div className="text-muted" style={{ fontSize: "0.8rem" }}>
+                        {formatMoney(roundMoneyUp(item.amount / item.splitBetween.length))}/người
+                      </div>
+                    )}
                   </div>
                 </div>
               );

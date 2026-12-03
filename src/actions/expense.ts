@@ -10,7 +10,10 @@ export async function addExpense(formData: FormData) {
 
   try {
     const title = formData.get("title") as string;
-    const amount = Number(formData.get("amount"));
+    const amount = Math.round(Number(formData.get("amount")));
+    if (!Number.isFinite(amount) || amount <= 0) {
+      return { success: false, error: "Số tiền không hợp lệ" };
+    }
     const paidBy = formData.get("paidBy") as string;
     const allUsers = formData.getAll("splitBetween") as string[];
     

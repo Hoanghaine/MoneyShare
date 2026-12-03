@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { addPayment } from "@/actions/payment";
 import { useRouter, useSearchParams } from "next/navigation";
+import { formatMoney, roundMoney, MONEY_STEP } from "@/lib/money";
 
 export default function PayForm({ users, balances }: { users: any[], balances: any }) {
   const router = useRouter();
@@ -13,7 +14,11 @@ export default function PayForm({ users, balances }: { users: any[], balances: a
   
   const [fromUser, setFromUser] = useState(searchParams.get("fromUser") || "");
   const [toUser, setToUser] = useState("");
-  const [amount, setAmount] = useState(searchParams.get("amount") || "");
+  const [amount, setAmount] = useState(() => {
+    const initial = Number(searchParams.get("amount"));
+    return initial > 0 ? String(roundMoney(initial)) : "";
+  });
+  const roundedAmount = roundMoney(Number(amount) || 0);
 
   // Filter users who have positive balance (are owed money)
   const positiveUsers = users?.filter(u => balances[u._id] > 0) || [];
@@ -33,6 +38,7 @@ export default function PayForm({ users, balances }: { users: any[], balances: a
     setError("");
     
     const formData = new FormData(e.currentTarget);
+    formData.set("amount", String(roundedAmount));
     const result = await addPayment(formData);
     
     if (result?.success) {
@@ -46,7 +52,7 @@ export default function PayForm({ users, balances }: { users: any[], balances: a
 
   // Generate VietQR dynamically based on amount
   const vietQrUrl = selectedToUserObj?.bankId && selectedToUserObj?.bankAccountNo
-    ? `https://img.vietqr.io/image/${selectedToUserObj.bankId}-${selectedToUserObj.bankAccountNo}-print.png?amount=${amount || 0}&accountName=${encodeURIComponent(selectedToUserObj.bankAccountName || "")}&addInfo=Thanh toan no`
+    ? `https://img.vietqr.io/image/${selectedToUserObj.bankId}-${selectedToUserObj.bankAccountNo}-print.png?amount=${roundedAmount}&accountName=${encodeURIComponent(selectedToUserObj.bankAccountName || "")}&addInfo=Thanh toan no`
     : null;
 
   return (
@@ -68,7 +74,7 @@ export default function PayForm({ users, balances }: { users: any[], balances: a
         <select name="toUser" className="select" required value={toUser} onChange={(e) => setToUser(e.target.value)}>
           <option value="">-- Chọn --</option>
           {positiveUsers.map((u: any) => (
-            <option key={u._id} value={u._id}>{u.name} (Đang chờ thu: {new Intl.NumberFormat('vi-VN').format(balances[u._id])}đ)</option>
+            <option key={u._id} value={u._id}>{u.name} (Đang chờ thu: {formatMoney(balances[u._id])})</option>
           ))}
         </select>
         {positiveUsers.length === 0 && (
@@ -83,21 +89,28 @@ export default function PayForm({ users, balances }: { users: any[], balances: a
           Số tiền (VNĐ)
           {toUser && balances[toUser] > 0 && (
             <span style={{ fontSize: "0.8rem", color: "var(--accent)", marginLeft: "0.5rem" }}>
-              (Tối đa: {new Intl.NumberFormat('vi-VN').format(balances[toUser])}đ)
+              (Tối đa: {formatMoney(balances[toUser])})
             </span>
           )}
         </label>
         <input 
           name="amount" 
           type="number" 
-          min="1" 
+          min={MONEY_STEP}
+          step={MONEY_STEP}
           max={toUser ? balances[toUser] : ""}
-          className="input" 
-          placeholder="VD: 150000" 
-          required 
-          value={amount} 
-          onChange={(e) => setAmount(e.target.value)} 
+          className="input"
+          placeholder="VD: 150000"
+          required
+          value={amount}
+          onChange={(e) => setAmount(e.target.value)}
+          onBlur={() => amount && setAmount(String(roundedAmount))}
         />
+        {amount && roundedAmount > 0 && (
+          <div className="text-muted" style={{ fontSize: "0.8rem", marginTop: "0.25rem" }}>
+            Số tiền chuyển: <strong>{formatMoney(roundedAmount)}</strong> (làm tròn 500đ)
+          </div>
+        )}
       </div>
 
       {vietQrUrl && (
